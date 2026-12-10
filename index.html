@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Die With Zero 財務計算機 Pro (v4.9 月退試算版)</title>
+    <title>Die With Zero 財務計算機 Pro (v4.10 月退試算版)</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
@@ -105,6 +105,16 @@
             border-radius: 6px;
             margin-top: 8px;
             line-height: 1.5;
+        }
+        .pension-warn-note {
+            font-size: 0.83em;
+            color: #8a5300;
+            background: #fff8e6;
+            border: 1px solid #f5d89a;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 8px;
+            line-height: 1.55;
         }
 
         /* Portfolio Customizer Styles */
@@ -331,7 +341,7 @@
 <body>
 
 <div class="container">
-    <h1>Die With Zero 財務計算機 <span style="font-size:0.5em; vertical-align:top; background:#f1f3f5; padding:3px 6px; border-radius:4px; color:#666; border:1px solid #ddd;">PRO v4.9 月退試算版</span></h1>
+    <h1>Die With Zero 財務計算機 <span style="font-size:0.5em; vertical-align:top; background:#f1f3f5; padding:3px 6px; border-radius:4px; color:#666; border:1px solid #ddd;">PRO v4.10 月退試算版</span></h1>
     <p class="subtitle">全自動保守算法・全階段自訂配置・月退前後對照・人生體驗積分</p>
 
     <div style="text-align:center; margin-bottom:10px; font-size:0.85em; color:#95a5a6;">👇 請先選擇您的身分模式</div>
@@ -370,7 +380,7 @@
             <div class="input-group">
                 <label>🛡️ 退休後想保留幾個月的生活費當預備金</label>
                 <input type="number" id="r-buffer-months" value="24" min="0" step="0.5">
-                <div class="hint">以退休後「傳統平滑提領法」的每月總預算計算，填 0 代表不保留。</div>
+                <div class="hint">預備金在期間內不計算利息。以退休後「傳統平滑提領法」的每月總預算計算，填 0 代表不保留。</div>
             </div>
         </div>
 
@@ -388,15 +398,26 @@
                 <div class="input-group">
                     <label>📊 通膨計算基準</label>
                     <select id="r-pension-mode">
+                        <option value="real" selected>隨通膨調整 (維持今日購買力)</option>
                         <option value="nominal">名目固定 (保守，依通膨折現)</option>
-                        <option value="real">隨通膨調整 (維持今日購買力)</option>
                     </select>
                     <div class="pension-mode-note">
                         <strong>兩個選項的差異：</strong><br>
+                        • <strong>隨通膨調整（預設）</strong>：假設月退會隨 CPI 物價指數調漲，每年實質購買力維持在今日水準。<br>
                         • <strong>名目固定</strong>：每月領取的帳面金額固定不變，隨通膨逐年折算成今日購買力（購買力會逐年縮水，估算較保守）。<br>
-                        • <strong>隨通膨調整</strong>：假設月退會隨 CPI 物價指數調漲（如勞保／公教年金達法定門檻時調整），每年實質購買力維持在今日水準。
+                        <div style="margin-top:6px; padding-top:6px; border-top:1px dashed #b8e6d8;">
+                            <strong>🇹🇼 台灣勞保、公保實務做法：</strong><br>
+                            • <strong>勞保年金</strong>：依《勞工保險條例》，以開始請領年度為基期，當 CPI 累計成長率達 <strong>±5%</strong> 時，依法自動按該成長率調整給付金額（調整後重新起算）。<br>
+                            • <strong>公保年金（及公教月退）</strong>：依《公教人員保險法》，CPI 累計成長率達 <strong>±5%</strong> 時，由考試院會同行政院另定調整比率並公告調高；公教退撫月退金亦於 CPI 累計成長率達 <strong>+5%</strong> 時依法調整（或至少每 4 年檢討）。<br>
+                            👉 兩者長期皆具抗通膨機制，故預設採用「隨通膨調整」較貼近實況。
+                        </div>
                     </div>
                 </div>
+            </div>
+            <div class="pension-warn-note">
+                ⚠️ <strong>避免重複折現提醒：</strong><br>
+                • 選<strong>「名目固定」</strong>時，請填<strong>實際領取的帳面名目金額</strong>，程式會依通膨從目前年齡一路折算回今日購買力。若您尚未起領且手上的數字是「以今日物價計算」的金額，直接填會被重複折現；請改選「隨通膨調整」，或先乘上 (1+通膨率)^距請領年數 再填入。<br>
+                • 選<strong>「隨通膨調整」</strong>時，直接填「今日物價水準」的金額即可，程式不再重複折現。
             </div>
             <div class="hint">
                 填 <strong>0</strong> 代表不計入月退。若已在請領，將「開始請領年齡」設為小於或等於目前年齡，系統將從今年起計入，並於結果頁呈現<strong>加入月退前、後</strong>的被動收入對照。
@@ -560,15 +581,26 @@
                 <div class="input-group">
                     <label>📊 通膨計算基準</label>
                     <select id="y-pension-mode">
+                        <option value="real" selected>隨通膨調整 (維持今日購買力)</option>
                         <option value="nominal">名目固定 (保守，依通膨折現)</option>
-                        <option value="real">隨通膨調整 (維持今日購買力)</option>
                     </select>
                     <div class="pension-mode-note">
                         <strong>兩個選項的差異：</strong><br>
+                        • <strong>隨通膨調整（預設）</strong>：假設月退會隨 CPI 物價指數調漲，每年實質購買力維持在今日水準。<br>
                         • <strong>名目固定</strong>：每月領取的帳面金額固定不變，隨通膨逐年折算成今日購買力（購買力會逐年縮水，估算較保守）。<br>
-                        • <strong>隨通膨調整</strong>：假設月退會隨 CPI 物價指數調漲（如勞保／公教年金達法定門檻時調整），每年實質購買力維持在今日水準。
+                        <div style="margin-top:6px; padding-top:6px; border-top:1px dashed #b8e6d8;">
+                            <strong>🇹🇼 台灣勞保、公保實務做法：</strong><br>
+                            • <strong>勞保年金</strong>：依《勞工保險條例》，以開始請領年度為基期，當 CPI 累計成長率達 <strong>±5%</strong> 時，依法自動按該成長率調整給付金額（調整後重新起算）。<br>
+                            • <strong>公保年金（及公教月退）</strong>：依《公教人員保險法》，CPI 累計成長率達 <strong>±5%</strong> 時，由考試院會同行政院另定調整比率並公告調高；公教退撫月退金亦於 CPI 累計成長率達 <strong>+5%</strong> 時依法調整（或至少每 4 年檢討）。<br>
+                            👉 兩者長期皆具抗通膨機制，故預設採用「隨通膨調整」較貼近實況。
+                        </div>
                     </div>
                 </div>
+            </div>
+            <div class="pension-warn-note">
+                ⚠️ <strong>避免重複折現提醒：</strong><br>
+                • 選<strong>「名目固定」</strong>時，請填<strong>未來請領當年的帳面名目金額</strong>，程式會依通膨從目前年齡一路折算回今日購買力。若您手上的數字是「以今日物價計算」的金額，直接填會被重複折現；請改選「隨通膨調整」，或先乘上 (1+通膨率)^距請領年數 再填入。<br>
+                • 選<strong>「隨通膨調整」</strong>時，直接填「今日物價水準」的金額即可，程式不再重複折現。
             </div>
             <div class="hint">
                 填 <strong>0</strong> 代表不計入月退。系統會於計算結果頁分別呈現<strong>加入月退前（純資產提領）</strong>與<strong>加入月退後（含月退總被動收入）</strong>的完整對照。
@@ -624,7 +656,7 @@
             <div class="input-group">
                 <label>🛡️ 退休後想保留幾個月的生活費當預備金</label>
                 <input type="number" id="y-buffer-months" value="24" min="0" step="0.5">
-                <div class="hint">以退休後「傳統平滑提領法」的每月總預算計算，填 0 代表不保留。</div>
+                <div class="hint">預備金在期間內不計算利息。以退休後「傳統平滑提領法」的每月總預算計算，填 0 代表不保留。</div>
             </div>
         </div>
 
@@ -769,8 +801,16 @@
             </p>
         </div>
 
+        <div style="margin-bottom:20px; padding-left:15px; border-left:4px solid #2980b9; background:#f4f9fd; padding:10px;">
+            <strong>🔒 其他保守假設</strong>
+            <ul style="margin:5px 0 0 0; padding-left:20px; font-size:0.9em; color:#555;">
+                <li style="margin-bottom:5px;">每月定期定額固定名目金額，不隨通膨成長，累積期偏保守。</li>
+                <li style="margin-bottom:0;">預備金在期間內不滾利、期末也沒有釋出，結果也會偏保守。</li>
+            </ul>
+        </div>
+
         <p style="text-align:center; font-weight:bold; color:#2c3e50;">
-            📝 總結：「寧可現在低估，也不要老了不夠。」<br>透過雙重保守機制，只要這裡算出來的金額符合你的目標金額，現實生活中退休成功的機率就會非常高！
+            📝 總結：「寧可現在低估，也不要老了不夠。」<br>透過多重保守機制，只要這裡算出來的被動收入符合你的需求，現實生活中退休成功的機率就會非常高！
         </p>
     </div>
 </div>
@@ -1329,7 +1369,7 @@
 
     function renderResults(c) {
         const { mode, startAge, years, baseUnitAnnual, flatAnnual, deductions,
-                pensions = [], monthlyPension = 0, pensionStartAge = 65, pensionMode = 'nominal',
+                pensions = [], monthlyPension = 0, pensionStartAge = 65, pensionMode = 'real',
                 totalRealMoney, nominalFV = 0, realFV = 0, bufferReal = 0, bufferMonths = 0, houseMsg = "",
                 chartLabels = [], chartData = [], loanLabel = "房貸" } = c;
 
@@ -1439,7 +1479,7 @@
             const firstPenIdx = pensionActiveIdx[0];
             const firstPenAge = startAge + firstPenIdx;
             const flatAfterFirst = netFlatAfter[firstPenIdx];
-            flatEl.innerHTML = `<span style="font-size:0.72em; color:#7f8c8d; font-weight:600;">前 ${fmtSigned(netFlatBefore[0])}</span> → <span style="color:${flatAfterFirst < 0 ? '#c0392b' : '#16a085'};">${fmtSigned(flatAfterFirst)}</span>`;
+            flatEl.innerHTML = `<span style="font-size:0.72em; color:#7f8c8d; font-weight:600;">加入月退前 ${fmtSigned(netFlatBefore[0])}</span> → <span style="color:${flatAfterFirst < 0 ? '#c0392b' : '#16a085'};">${fmtSigned(flatAfterFirst)}</span>`;
             flatEl.style.color = '';
             const dedNote = hasDeduction ? `（已扣${loanLabel}）` : '';
             document.getElementById('comp-note-text').innerHTML = `加入月退前 (第一年) → 加入月退後 (${firstPenAge}歲起首領年)${dedNote}`;
@@ -1633,6 +1673,7 @@
                 type: 'line',
                 label: hasActivePension ? '傳統平滑 (加入月退前)' : '傳統平滑提領 (固定)',
                 data: netFlatBefore,
+                stack: 'flatBefore',
                 borderColor: '#95a5a6',
                 borderWidth: 2,
                 borderDash: [5, 5],
@@ -1647,6 +1688,7 @@
                 type: 'line',
                 label: '傳統平滑 (加入月退後)',
                 data: netFlatAfter,
+                stack: 'flatAfter',
                 borderColor: '#16a085',
                 borderWidth: 2.5,
                 pointRadius: 0,
