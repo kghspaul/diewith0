@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<!-- saved from url=(0036)https://kghspaul.github.io/diewith0/ -->
 <html lang="zh-TW"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Die With Zero 財務計算機 Pro (v4.7 逐年扣貸版)</title>
+    <title>Die With Zero 財務計算機 Pro (v4.9 月退試算版)</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
@@ -11,6 +10,7 @@
             --accent: #e67e22; /* 享樂橘 */
             --growth: #27ae60; /* 累積綠 */
             --house: #8e44ad;   /* 買房紫 */
+            --pension: #16a085; /* 月退青 */
             --flat: #7f8c8d;    /* 平滑灰 */
             --bg: #f4f6f8;
             --card-bg: #ffffff;
@@ -65,6 +65,7 @@
         .section-title.house-title:hover { background-color: #fcf6ff; }
 
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 15px; }
         .input-group { margin-bottom: 20px; }
         
         label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 0.95em; color: #2d3436; }
@@ -79,6 +80,32 @@
             padding-left: 2px;
         }
         .hint strong { color: #636e72; font-weight: 600; }
+
+        /* Monthly Pension Box */
+        .pension-input-box {
+            background: #f2fbf8;
+            border: 1.5px solid #b8e6d8;
+            border-radius: 12px;
+            padding: 18px 20px 14px 20px;
+            margin-bottom: 20px;
+        }
+        .pension-box-title {
+            font-weight: 800;
+            color: var(--pension);
+            font-size: 1em;
+            margin-bottom: 12px;
+        }
+        .pension-input-box .input-group { margin-bottom: 10px; }
+        .pension-mode-note {
+            font-size: 0.8em;
+            color: #4f6d66;
+            background: rgba(255, 255, 255, 0.75);
+            border-left: 3px solid var(--pension);
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
 
         /* Portfolio Customizer Styles */
         .portfolio-toggle {
@@ -188,8 +215,17 @@
 
         .p-title { font-size: 0.95em; opacity: 0.95; margin-bottom: 8px; font-weight: bold; letter-spacing: 0.5px; }
         .p-amt { font-size: 1.8em; font-weight: 800; margin: 5px 0; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .p-desc { font-size: 0.85em; opacity: 0.9; margin-top: 5px; }
+        .p-desc { font-size: 0.85em; opacity: 0.95; margin-top: 5px; }
         .p-amt.neg { background: rgba(192,57,43,0.9); border-radius: 8px; padding: 0 10px; display: inline-block; }
+        .p-sub-compare {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: rgba(0, 0, 0, 0.16);
+            border-radius: 8px;
+            font-size: 0.82em;
+            line-height: 1.5;
+            text-align: left;
+        }
 
         /* Comparison Box */
         .comparison-box {
@@ -200,6 +236,53 @@
         .comp-val { font-size: 1.4em; font-weight: 800; color: var(--flat); }
         .comp-note { font-size: 0.8em; color: #95a5a6; }
         .vs-badge { background: #eee; padding: 5px 10px; border-radius: 50%; font-weight: bold; color: #7f8c8d; font-size: 0.8em;}
+
+        /* Pension Before/After Comparison Table */
+        .pension-compare-box {
+            display: none;
+            background: #f4fbf8;
+            border: 1.5px solid #bfe7d9;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 25px;
+        }
+        .pension-compare-title {
+            font-weight: 800;
+            color: var(--pension);
+            font-size: 1em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .pension-compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .pension-compare-table th, .pension-compare-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ecf0f1;
+            text-align: right;
+        }
+        .pension-compare-table th:first-child, .pension-compare-table td:first-child {
+            text-align: left;
+        }
+        .pension-compare-table th {
+            background: #e8f7f2;
+            color: #145a4c;
+            font-weight: 700;
+            font-size: 0.85em;
+        }
+        .pension-compare-table tr:last-child td { border-bottom: none; }
+        .val-after { color: var(--pension); font-weight: 800; }
+        .val-diff { color: var(--growth); font-weight: 700; }
+        .val-neg { color: var(--error); font-weight: 800; }
 
         /* Section Separator Title */
         .dwz-section-title {
@@ -233,21 +316,23 @@
         .footer-note li { margin-bottom: 10px; }
 
         @media (max-width: 700px) {
-            .grid-2, .phase-container, .comparison-box { grid-template-columns: 1fr; flex-direction: column; gap: 15px; }
+            .grid-2, .grid-3, .phase-container, .comparison-box { grid-template-columns: 1fr; flex-direction: column; gap: 15px; }
             .container { padding: 20px; }
             .p-amt { font-size: 1.5em; }
             .comparison-box { text-align: center; }
             .portfolio-table th:nth-child(1), .portfolio-table td:nth-child(1) { width: 40%; }
             .portfolio-table th:nth-child(2), .portfolio-table td:nth-child(2) { width: 30%; }
             .portfolio-table th:nth-child(3), .portfolio-table td:nth-child(3) { width: 30%; }
+            .pension-compare-table { font-size: 0.8em; }
+            .pension-compare-table th, .pension-compare-table td { padding: 8px 6px; }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Die With Zero 財務計算機 <span style="font-size:0.5em; vertical-align:top; background:#f1f3f5; padding:3px 6px; border-radius:4px; color:#666; border:1px solid #ddd;">PRO v4.7 逐年扣貸版</span></h1>
-    <p class="subtitle">全自動保守算法・全階段自訂配置・人生體驗積分</p>
+    <h1>Die With Zero 財務計算機 <span style="font-size:0.5em; vertical-align:top; background:#f1f3f5; padding:3px 6px; border-radius:4px; color:#666; border:1px solid #ddd;">PRO v4.9 月退試算版</span></h1>
+    <p class="subtitle">全自動保守算法・全階段自訂配置・月退前後對照・人生體驗積分</p>
 
     <div style="text-align:center; margin-bottom:10px; font-size:0.85em; color:#95a5a6;">👇 請先選擇您的身分模式</div>
     <div class="tabs">
@@ -273,6 +358,7 @@
         </div>
     </div>
 
+    <!-- ==================== 已退休模式 ==================== -->
     <div id="tab-retire" class="tab-content mode-retire">
         <div class="section-title">Step 1: 盤點您的現況</div>
         <div class="grid-2">
@@ -282,9 +368,38 @@
                 <div class="hint">請輸入股票、基金、定存、現金總和。<br>⚠️ <strong>不包含</strong>自住且不打算賣出的房產。</div>
             </div>
             <div class="input-group">
-                <label>🛡️ 緊急預備金(萬)</label>
-                <input type="number" id="r-buffer" value="300" placeholder="例: 300">
-                <div class="hint">這筆錢是您的<strong>安全氣囊</strong>，計算時會先被扣除。</div>
+                <label>🛡️ 退休後想保留幾個月的生活費當預備金</label>
+                <input type="number" id="r-buffer-months" value="24" min="0" step="0.5">
+                <div class="hint">以退休後「傳統平滑提領法」的每月總預算計算，填 0 代表不保留。</div>
+            </div>
+        </div>
+
+        <div class="pension-input-box">
+            <div class="pension-box-title">🏛️ 未來／現領月退休金設定（選填，如勞保年金、公教月退）</div>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label>💵 每月月退金額 (元/月)</label>
+                    <input type="number" id="r-monthly-pension" value="0" min="0" step="1000" placeholder="選填，例: 25000">
+                </div>
+                <div class="input-group">
+                    <label>📅 開始請領年齡 (歲)</label>
+                    <input type="number" id="r-pension-age" value="65" min="1" placeholder="例: 65">
+                </div>
+                <div class="input-group">
+                    <label>📊 通膨計算基準</label>
+                    <select id="r-pension-mode">
+                        <option value="nominal">名目固定 (保守，依通膨折現)</option>
+                        <option value="real">隨通膨調整 (維持今日購買力)</option>
+                    </select>
+                    <div class="pension-mode-note">
+                        <strong>兩個選項的差異：</strong><br>
+                        • <strong>名目固定</strong>：每月領取的帳面金額固定不變，隨通膨逐年折算成今日購買力（購買力會逐年縮水，估算較保守）。<br>
+                        • <strong>隨通膨調整</strong>：假設月退會隨 CPI 物價指數調漲（如勞保／公教年金達法定門檻時調整），每年實質購買力維持在今日水準。
+                    </div>
+                </div>
+            </div>
+            <div class="hint">
+                填 <strong>0</strong> 代表不計入月退。若已在請領，將「開始請領年齡」設為小於或等於目前年齡，系統將從今年起計入，並於結果頁呈現<strong>加入月退前、後</strong>的被動收入對照。
             </div>
         </div>
 
@@ -334,7 +449,7 @@
             </div>
 
             <div id="r-simple-block">
-                <input type="number" id="r-rate" value="4.5" step="0.05">
+                <input type="number" id="r-rate" value="15.0" step="0.05">
                 <span class="presets-label">👇 快速帶入：</span>
                 <div class="presets">
                     <div class="tag" onclick="setVal('r-rate', 5.5)" data-tooltip="以 0056 等高股息 ETF 為例，長期含息總報酬率保守抓約 5.5%（模型上請直接填「含息總報酬率」）。⚠️ 注意：累積期必須將配息全數再投入才能達到此報酬，若領息花掉，長期純股價年化成長僅約 2%；退休提領期則由系統統一試算每年總預算（含配息＋賣股），直接套用含息總報酬率即可。">高股息(利息再投入,不能領) (0056)</div>
@@ -343,7 +458,7 @@
                     <div class="tag" onclick="setVal('r-rate', 8.0)" data-tooltip="100% 投入台股大盤市值型 ETF（如 0050）。長期成長性佳，但須承受空頭時期約 30%–50% 的帳面回檔波動。">積極 (0050)</div>
                     <div class="tag" onclick="setVal('r-rate', 9.0)" data-tooltip="50% 00631L（50正2）+ 50% 定存，每年再平衡一次（預設年化報酬 9%）。以一半資金達成接近 100% 台股大盤的曝險與報酬，同時保有高比例定存現金可應對股災或提領需求。">台股槓桿平衡 (00631L/定存)</div>
                     <div class="tag" onclick="setVal('r-rate', 9.25)" data-tooltip="50% QLD（那斯達克 2 倍）[15%] + 50% 美股短債（SGOV/SHV）[3.5%]，每年再平衡一次，加權預期報酬為 9.25%。以一半資金取得接近 100% 那斯達克大盤曝險，同時以美股短債提供息收與股災防禦力。">美股槓桿平衡 (QLD/短債)</div>
-                    <div class="tag risk-high" onclick="setVal('r-rate', 15.0)" data-tooltip="100% 投入台灣 50 正 2（00631L）。多頭時複利爆發力極強，但空頭時可能面臨 60%–70% 以上的劇烈跌幅，⚠️ 僅適合能承受極高風險者。">台股全槓桿 (00631L)</div>
+                    <div class="tag risk-high selected" onclick="setVal('r-rate', 15.0)" data-tooltip="100% 投入台灣 50 正 2（00631L）。多頭時複利爆發力極強，但空頭時可能面臨 60%–70% 以上的劇烈跌幅，⚠️ 僅適合能承受極高風險者。">台股全槓桿 (00631L)</div>
                     <div class="tag risk-high" onclick="setVal('r-rate', 15.0)" data-tooltip="100% 投入那斯達克 100 指數 2 倍槓桿 ETF（QLD）。受惠美國科技股長期成長，多頭時複利爆發力極強，但空頭時可能面臨 60%–70% 以上的劇烈跌幅，⚠️ 僅適合能承受極高風險者。">美股全槓桿 (QLD)</div>
                 </div>
             </div>
@@ -351,82 +466,8 @@
             <div id="r-custom-block" style="display:none;">
                 <table class="portfolio-table" id="r-portfolio-table">
                     <thead><tr><th>標的 (自動帶入參考報酬)</th><th>預期報酬(%)</th><th>比例(%)</th></tr></thead>
-                    <tbody>
-                <tr>
-                    <td>
-                        <select class="r-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="r-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="r-port-pct" placeholder="0" oninput="checkSum('r-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="r-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="r-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="r-port-pct" placeholder="0" oninput="checkSum('r-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="r-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="r-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="r-port-pct" placeholder="0" oninput="checkSum('r-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="r-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="r-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="r-port-pct" placeholder="0" oninput="checkSum('r-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="r-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="r-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="r-port-pct" placeholder="0" oninput="checkSum('r-port')">
-                    </td>
-                </tr>
-            </tbody> </table>
+                    <tbody></tbody>
+                </table>
                 <div class="sum-warning" id="r-sum-warning">⚠️ 警告：目前配置比例總和為 0%，必須等於 100% 才能計算。</div>
             </div>
 
@@ -439,6 +480,7 @@
         <button class="btn-calc btn-retire" onclick="calcRetire()">🚀 計算我的「享樂預算」</button>
     </div>
 
+    <!-- ==================== 還在努力模式 ==================== -->
     <div id="tab-young" class="tab-content mode-young active">
         <div class="section-title">Step 1: 累積期 (現在 → 退休)</div>
         <div class="grid-2">
@@ -494,88 +536,42 @@
             <div id="y-custom-block" style="display:none;">
                 <table class="portfolio-table" id="y-portfolio-table">
                     <thead><tr><th>標的 (自動帶入參考報酬)</th><th>預期報酬(%)</th><th>比例(%)</th></tr></thead>
-                    <tbody>
-                <tr>
-                    <td>
-                        <select class="y-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="y-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="y-port-pct" placeholder="0" oninput="checkSum('y-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="y-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="y-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="y-port-pct" placeholder="0" oninput="checkSum('y-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="y-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="y-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="y-port-pct" placeholder="0" oninput="checkSum('y-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="y-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="y-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="y-port-pct" placeholder="0" oninput="checkSum('y-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="y-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="y-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="y-port-pct" placeholder="0" oninput="checkSum('y-port')">
-                    </td>
-                </tr>
-            </tbody>
+                    <tbody></tbody>
                 </table>
                 <div class="sum-warning" id="y-sum-warning">⚠️ 警告：目前配置比例總和為 0%，必須等於 100% 才能計算。</div>
             </div>
             <div class="hint">
                 <strong>💡 填寫原則：</strong>模型上請直接填「<strong>含息總報酬率</strong>」（前提為累積期配息全數再投入）。<br>
                 <span style="color:#27ae60; font-weight:bold;">★ 保守演算法：定期定額視為年底一次投入，忽略月複利。</span>
+            </div>
+        </div>
+
+        <div class="pension-input-box">
+            <div class="pension-box-title">🏛️ 未來月退休金設定（選填，如勞保年金、公教月退）</div>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label>💵 預估每月月退 (元/月)</label>
+                    <input type="number" id="y-monthly-pension" value="0" min="0" step="1000" placeholder="選填，例: 25000">
+                </div>
+                <div class="input-group">
+                    <label>📅 開始請領年齡 (歲)</label>
+                    <input type="number" id="y-pension-age" value="65" min="1" placeholder="例: 65">
+                </div>
+                <div class="input-group">
+                    <label>📊 通膨計算基準</label>
+                    <select id="y-pension-mode">
+                        <option value="nominal">名目固定 (保守，依通膨折現)</option>
+                        <option value="real">隨通膨調整 (維持今日購買力)</option>
+                    </select>
+                    <div class="pension-mode-note">
+                        <strong>兩個選項的差異：</strong><br>
+                        • <strong>名目固定</strong>：每月領取的帳面金額固定不變，隨通膨逐年折算成今日購買力（購買力會逐年縮水，估算較保守）。<br>
+                        • <strong>隨通膨調整</strong>：假設月退會隨 CPI 物價指數調漲（如勞保／公教年金達法定門檻時調整），每年實質購買力維持在今日水準。
+                    </div>
+                </div>
+            </div>
+            <div class="hint">
+                填 <strong>0</strong> 代表不計入月退。系統會於計算結果頁分別呈現<strong>加入月退前（純資產提領）</strong>與<strong>加入月退後（含月退總被動收入）</strong>的完整對照。
             </div>
         </div>
 
@@ -664,82 +660,7 @@
             <div id="y-dec-custom-block" style="display:none;">
                 <table class="portfolio-table" id="y-dec-portfolio-table">
                     <thead><tr><th>標的 (自動帶入參考報酬)</th><th>預期報酬(%)</th><th>比例(%)</th></tr></thead>
-                    <tbody>
-                <tr>
-                    <td>
-                        <select class="y-dec-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="y-dec-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="y-dec-port-pct" placeholder="0" oninput="checkSum('y-dec-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="y-dec-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="y-dec-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="y-dec-port-pct" placeholder="0" oninput="checkSum('y-dec-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="y-dec-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="y-dec-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="y-dec-port-pct" placeholder="0" oninput="checkSum('y-dec-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="y-dec-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="y-dec-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="y-dec-port-pct" placeholder="0" oninput="checkSum('y-dec-port')">
-                    </td>
-                </tr>
-            
-                <tr>
-                    <td>
-                        <select class="y-dec-port-select" onchange="updateRate(this)">
-                            <option value="">-- 請選擇 --</option>
-                            <option value="8">0050 (元大台灣50)</option><option value="5.5">0056 (元大高股息)</option><option value="15">00631L (50正2)</option><option value="8">VOO (標普500)</option><option value="10">QQQ (那斯達克)</option><option value="15">QLD (那斯達克2倍)</option><option value="15">TQQQ (那斯達克3倍)</option><option value="1">現金 (即定存)</option><option value="3.5">美股短債 (SGOV/SHV)</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="y-dec-port-rate" step="0.1" placeholder="自動帶入">
-                    </td>
-                    <td>
-                        <input type="number" class="y-dec-port-pct" placeholder="0" oninput="checkSum('y-dec-port')">
-                    </td>
-                </tr>
-            </tbody>
+                    <tbody></tbody>
                 </table>
                 <div class="sum-warning" id="y-dec-sum-warning">⚠️ 警告：目前配置比例總和為 0%，必須等於 100% 才能計算。</div>
             </div>
@@ -753,14 +674,13 @@
         <button class="btn-calc btn-young" onclick="calcYoung()">🔮 預測未來資產 &amp; 生活品質</button>
     </div>
 
+    <!-- ==================== 結果顯示區 ==================== -->
     <div id="result-area" class="result-box" style="display: none;">
         <div class="result-header">
             <div class="purchasing-power-badge">✨ 金額皆已換算為「今日購買力」</div>
-            <div id="result-summary">
-                <h3 style="margin:5px 0; color:#7f8c8d">55 歲累積資產：288 萬</h3>
-                <h2 style="margin:0; color:#27ae60">今日購買力：248 萬</h2>
-            </div>
+            <div id="result-summary"></div>
             <div id="house-impact-msg" style="margin-top:15px; padding:10px; background:#fce4ec; border-radius:8px; color:#c2185b; display:none; font-size:0.9em; line-height:1.5;"></div>
+            <div id="pension-impact-msg" style="margin-top:15px; padding:12px 15px; background:#e8f8f5; border:1px solid #a3e4d7; border-radius:8px; color:#117864; display:none; font-size:0.9em; line-height:1.6;"></div>
             <div id="deficit-warning" style="display:none; margin-top:15px; padding:12px 15px; background:#fdecea; border:1px solid #f5b7b1; border-radius:8px; color:#c0392b; font-size:0.9em; line-height:1.6; text-align:left;"></div>
         </div>
         
@@ -771,48 +691,53 @@
             </div>
             <div class="vs-badge">VS</div>
             <div style="text-align:right;">
-                <div class="comp-val" id="flat-val">$10,096</div>
-                <div class="comp-note">每月可花 (實質購買力)</div>
+                <div class="comp-val" id="flat-val">$0</div>
+                <div class="comp-note" id="flat-sub-note">每月可花 (實質購買力)</div>
             </div>
+        </div>
+
+        <!-- 月退加入前 / 後被動收入對照表 -->
+        <div id="pension-compare-block" class="pension-compare-box">
+            <div class="pension-compare-title">
+                <span>🏛️ 加入月退休金前／後・每月被動收入對照 (今日購買力)</span>
+                <span style="font-size:0.8em; font-weight:normal; color:#555;" id="pension-compare-subtitle"></span>
+            </div>
+            <table class="pension-compare-table">
+                <thead>
+                    <tr>
+                        <th>提領策略 / 階段</th>
+                        <th>加入月退前<br>(純資產提領)</th>
+                        <th>加入月退後<br>(含月退總收入)</th>
+                        <th>月退平均挹注</th>
+                    </tr>
+                </thead>
+                <tbody id="pension-compare-tbody"></tbody>
+            </table>
         </div>
 
         <div id="dwz-section-title" class="dwz-section-title" style="display: flex;">
             👇 Die With Zero 建議提領法 (3-2-1 階梯式)
         </div>
 
-        <div class="phase-container" id="phase-container">
-            <div class="phase-card p-gold">
-                <div class="p-title">🚀 黃金期 (55 - 65歲)</div>
-                <div class="p-amt">$13,141</div>
-                <div class="p-desc">每月可花</div>
-            </div>
-            <div class="phase-card p-silver">
-                <div class="p-title">🚢 白銀期 (65 - 75歲)</div>
-                <div class="p-amt">$8,761</div>
-                <div class="p-desc">每月可花</div>
-            </div>
-            <div class="phase-card p-bronze">
-                <div class="p-title">🏡 慢活期 (75 - 85歲)</div>
-                <div class="p-amt">$4,380</div>
-                <div class="p-desc">每月可花</div>
-            </div></div>
+        <div class="phase-container" id="phase-container"></div>
 
         <div id="acc-chart-container" style="display: block;">
             <div class="chart-header">📈 第一階段：資產累積預測 (至退休)</div>
             <div class="chart-wrap">
-                <canvas id="chartAcc" style="box-sizing: border-box; display: block; height: 350px; width: 836px;" width="836" height="350"></canvas>
+                <canvas id="chartAcc"></canvas>
             </div>
         </div>
 
         <div class="chart-header">📉 第二階段：退休後提領與消費 (Die With Zero vs 傳統)</div>
         <div class="chart-wrap">
-            <canvas id="chartDec" style="box-sizing: border-box; display: block; height: 350px; width: 836px;" width="836" height="350"></canvas>
+            <canvas id="chartDec"></canvas>
         </div>
 
-        <div class="hint" style="text-align:center; margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+        <div class="hint" id="chart-legend-hint" style="text-align:center; margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
             <strong>圖表說明：</strong><br>
-            <span style="color:#e67e22">■ 彩色柱狀圖</span>：Die With Zero 建議花費 (年輕多花)。<br>
-            <span style="color:#7f8c8d; text-decoration: underline dashed;">-- 灰色虛線</span>：傳統平滑分配 (每年花一樣多)。<br>
+            <span style="color:#e67e22">■ 彩色柱狀圖</span>：Die With Zero 純資產提領 (年輕多花)。<br>
+            <span style="color:#16a085">■ 綠色堆疊柱 / 實線</span>：月退休金挹注與加入月退後的總被動收入 (有設定月退時顯示)。<br>
+            <span style="color:#7f8c8d; text-decoration: underline dashed;">-- 灰色虛線</span>：傳統平滑分配 (加入月退前)。<br>
             <span style="color:#c0392b">■ 紅色柱狀圖</span>：扣除貸款後「入不敷出」的年份。
         </div>
     </div>
@@ -838,9 +763,9 @@
         </div>
 
         <div style="margin-bottom:20px; padding-left:15px; border-left:4px solid #e67e22; background:#fffbf0; padding:10px;">
-            <strong>🔒 第二道安全鎖 (花錢時)：年初提領 + 扣除通膨 + 逐年扣貸</strong>
+            <strong>🔒 第二道安全鎖 (花錢時)：年初提領 + 扣除通膨 + 逐年扣貸 + 月退折算</strong>
             <p style="margin:5px 0 0 0; font-size:0.95em;">
-                提領期先用 Fisher 公式換算<strong>實質報酬率</strong> (例如名目 8%、通膨 2.5% → 1.08÷1.025−1 ≈ 5.37%，而非直接相減的 5.5%)，再假設每年<strong>「年初」一次領出整年預算</strong>，比實際每月陸續花費更早動用本金，因此偏保守。房貸／增貸則只在<strong>實際還款期間</strong>逐年扣除，並把固定的名目月付金換算成今日購買力 (還款越晚，實質負擔越輕)。
+                提領期先用 Fisher 公式換算<strong>實質報酬率</strong> (例如名目 8%、通膨 2.5% → 1.08÷1.025−1 ≈ 5.37%，而非直接相減的 5.5%)，再假設每年<strong>「年初」一次領出整年預算</strong>，比實際每月陸續花費更早動用本金，因此偏保守。房貸／增貸只在<strong>實際還款期間</strong>逐年扣除；月退休金則自設定的<strong>開始請領年齡</strong>起逐年加入，並可選擇「名目固定（依通膨逐年折算成今日購買力）」或「隨通膨調整（維持今日購買力）」。
             </p>
         </div>
 
@@ -868,9 +793,9 @@
 
     // --- Initialization ---
     window.onload = function() {
-        generatePortfolioRows('r-portfolio-table', 'r-port');       // 退休模式
-        generatePortfolioRows('y-portfolio-table', 'y-port');       // 年輕人 - 累積期
-        generatePortfolioRows('y-dec-portfolio-table', 'y-dec-port'); // 年輕人 - 提領期 (New)
+        generatePortfolioRows('r-portfolio-table', 'r-port');         // 退休模式
+        generatePortfolioRows('y-portfolio-table', 'y-port');         // 年輕人 - 累積期
+        generatePortfolioRows('y-dec-portfolio-table', 'y-dec-port'); // 年輕人 - 提領期
         initTooltips();
     };
 
@@ -913,7 +838,6 @@
             });
             el.addEventListener('mouseleave', hideTooltip);
             el.addEventListener('click', () => {
-                // 行動裝置點擊選項時也顯示說明，數秒後自動收起
                 clearTimeout(tooltipTimer);
                 showTooltip(el);
                 tooltipTimer = setTimeout(hideTooltip, 4000);
@@ -933,8 +857,6 @@
         document.querySelector(`.mode-${mode}`).classList.add('active');
         document.getElementById(`tab-${mode}`).classList.add('active');
         document.getElementById('result-area').style.display = 'none';
-        
-        document.querySelectorAll('.presets .tag').forEach(t => t.classList.remove('selected'));
     }
 
     function setVal(id, val) {
@@ -1014,23 +936,17 @@
 
     // --- Portfolio Logic ---
     function togglePortfolioMode(prefix, mode) {
-        // Switch Buttons
         document.getElementById(`${prefix}-btn-simple`).className = mode === 'simple' ? 'pt-btn active' : 'pt-btn';
         document.getElementById(`${prefix}-btn-custom`).className = mode === 'custom' ? 'pt-btn active' : 'pt-btn';
-        
-        // Show/Hide Blocks
         document.getElementById(`${prefix}-simple-block`).style.display = mode === 'simple' ? 'block' : 'none';
         document.getElementById(`${prefix}-custom-block`).style.display = mode === 'custom' ? 'block' : 'none';
-        
-        // Update Hidden Input
         document.getElementById(`${prefix}-mode-val`).value = mode;
     }
 
     function generatePortfolioRows(tableId, classPrefix) {
         const tbody = document.querySelector(`#${tableId} tbody`);
         let html = '';
-        // Create 5 rows
-        for(let i=0; i<5; i++) {
+        for (let i = 0; i < 5; i++) {
             html += `
                 <tr>
                     <td>
@@ -1053,13 +969,8 @@
 
     function updateRate(selectElem) {
         const row = selectElem.closest('tr');
-        // Find the FIRST input in the row, which is the rate input
-        const rateInput = row.querySelector('input[type="number"]'); 
-        if (selectElem.value !== "") {
-            rateInput.value = selectElem.value;
-        } else {
-            rateInput.value = "";
-        }
+        const rateInput = row.querySelector('input[type="number"]');
+        rateInput.value = selectElem.value !== "" ? selectElem.value : "";
     }
 
     function checkSum(classPrefix) {
@@ -1068,7 +979,6 @@
             total += parseFloat(input.value) || 0;
         });
         
-        // Need to map prefix to warning ID
         let warningId = '';
         if (classPrefix === 'r-port') warningId = 'r-sum-warning';
         else if (classPrefix === 'y-port') warningId = 'y-sum-warning';
@@ -1091,11 +1001,9 @@
         if (mode === 'simple') {
             return getNum(simpleRateId);
         } else {
-            // Check sum first
-            if (!checkSum(classPrefix)) return -1; // Error code
+            if (!checkSum(classPrefix)) return -1;
 
             let weightedRate = 0;
-            // Iterate all rows to calculate weighted average
             const selects = document.querySelectorAll(`.${classPrefix}-select`);
             selects.forEach((sel) => {
                 const row = sel.closest('tr');
@@ -1109,21 +1017,18 @@
 
     // --- Math Helpers (Conservative) ---
     function PMT_Loan(rate, nper, pv) {
-        // 房貸計算仍維持標準銀行算法 (因為銀行真的這樣算)
         if (rate === 0) return pv / (nper * 12);
         const r = rate / 100 / 12;
         const n = nper * 12;
         return (pv * r) / (1 - Math.pow(1 + r, -n));
     }
 
-    // 3-2-1 權重：第 t 年 (從 1 起算)。以整數比較避免浮點誤差，計算與圖表共用同一套邊界。
     function getWeight(t, years) {
         if (t * 3 <= years) return 3;
         if (t * 3 <= years * 2) return 2;
         return 1;
     }
 
-    // 年初提領年金 (annuity-due)：每年年初領出整年預算，比年底提領保守。
     function PMT_AnnuityDue_Annual(principal, realRate, years) {
         const r = realRate / 100;
         if (r === 0) return principal / years;
@@ -1132,7 +1037,6 @@
     }
 
     function calculateBaseUnit_Annual(principal, realRate, totalYears) {
-        // Die With Zero 3 Buckets：年初提領，第 t 年的現值因子為 1/(1+r)^(t-1)
         const r = realRate / 100;
         let denominator = 0;
         for (let t = 1; t <= totalYears; t++) {
@@ -1141,9 +1045,6 @@
         return principal / denominator;
     }
 
-    // 逐年貸款扣除額 (每月、今日購買力)。
-    // 只在還款期間內 (年齡 < loanEndAge) 扣除；名目月付金固定，故以通膨折現到今日購買力。
-    // yearsUntilStart：從今天到提領期開始還有幾年 (退休模式為 0)。
     function buildLoanDeductions(startAge, years, monthlyPay, loanEndAge, inflation, yearsUntilStart) {
         const arr = [];
         for (let t = 1; t <= years; t++) {
@@ -1157,14 +1058,45 @@
         return arr;
     }
 
+    // 逐年月退休金收入 (每月、今日購買力)
+    // 自 pensionStartAge 起計入；nominal 模式依通膨折現回今日購買力，real 模式維持今日購買力
+    function buildPensionIncomes(startAge, years, monthlyPension, pensionStartAge, inflation, yearsUntilStart, pensionMode) {
+        const arr = [];
+        for (let t = 1; t <= years; t++) {
+            const age = startAge + t - 1;
+            if (monthlyPension > 0 && age >= pensionStartAge) {
+                if (pensionMode === 'real') {
+                    arr.push(monthlyPension);
+                } else {
+                    arr.push(monthlyPension / Math.pow(1 + inflation / 100, yearsUntilStart + t - 1));
+                }
+            } else {
+                arr.push(0);
+            }
+        }
+        return arr;
+    }
+
     // --- 退休模式邏輯 ---
     function calcRetire() {
         try {
             let assets = getNum('r-assets') * 10000;
-            const buffer = getNum('r-buffer') * 10000;
+            const bufferMonthsInput = getNum('r-buffer-months');
             const ageNow = getNum('r-age-now');
             const ageEnd = getNum('r-age-end');
             const inflation = getNum('inflation');
+
+            if (!(bufferMonthsInput >= 0)) {
+                return alert("退休後保留的預備金月數不可為負數。");
+            }
+            if (ageEnd <= ageNow) return alert("登出年齡需大於目前年齡");
+
+            // 處理月退休金
+            const monthlyPension = getNum('r-monthly-pension');
+            const pensionStartAge = getNum('r-pension-age');
+            const pensionMode = document.getElementById('r-pension-mode').value;
+            if (monthlyPension < 0) return alert("月退休金金額不可為負數");
+            if (monthlyPension > 0 && pensionStartAge <= 0) return alert("請輸入有效的月退休金開始請領年齡");
 
             // 處理增貸
             const loanEnabled = document.getElementById('r-loan-enabled').checked;
@@ -1181,10 +1113,7 @@
                     return alert("增貸設定有誤：金額與利率不可為負數，且有增貸金額時還款年限必須大於 0。");
                 }
 
-                // 1. 將增貸金額加入現有資產 (Inflow)
                 assets += loanAmt;
-
-                // 2. 計算每月應還本息 (Outflow)
                 if (loanAmt > 0 && loanYears > 0) {
                     monthlyLoanPay = PMT_Loan(loanRate, loanYears, loanAmt);
                 }
@@ -1197,29 +1126,35 @@
                 `;
             }
 
-            // 取得報酬率 (自訂或簡單)
+            if (assets <= 0) return alert("現有可投資資產必須大於 0，請調整金額");
+
             const rateNominal = getPortfolioRate('r', 'r-mode-val', 'r-rate', 'r-port');
             if (rateNominal === -1) {
                 alert("退休模式：自訂投資組合比例總和不為 100%，請修正後再計算。");
                 return;
             }
 
-            if (ageEnd <= ageNow) return alert("登出年齡需大於目前年齡");
-
-            const principal = assets - buffer;
-            if (principal <= 0) return alert("資產不足以保留預備金，請調整金額");
-
-            // Fisher Equation for Real Rate
             const realRate = ((1 + rateNominal/100) / (1 + inflation/100) - 1) * 100;
             const years = ageEnd - ageNow;
+
+            // 預備金 = 月數 × 傳統平滑法「每月總預算」，解聯立式：B = T × k / (1 + k)
+            const bufferMonths = bufferMonthsInput;
+            const annuityFactor = PMT_AnnuityDue_Annual(1, realRate, years);
+            const kBuf = bufferMonths * annuityFactor / 12;
+            const bufferReal = assets * kBuf / (1 + kBuf);
+            const principal = assets - bufferReal;
+            if (principal <= 0) return alert("資產不足以保留預備金，請調整金額");
 
             const baseUnitAnnual = calculateBaseUnit_Annual(principal, realRate, years);
             const flatAnnual = PMT_AnnuityDue_Annual(principal, realRate, years);
             const deductions = buildLoanDeductions(ageNow, years, monthlyLoanPay, ageNow + loanYears, inflation, 0);
+            const pensions = buildPensionIncomes(ageNow, years, monthlyPension, pensionStartAge, inflation, 0, pensionMode);
 
             renderResults({
                 mode: "退休模式", startAge: ageNow, years, baseUnitAnnual, flatAnnual, deductions,
-                totalRealMoney: principal, houseMsg: loanMsg, loanLabel: "增貸"
+                pensions, monthlyPension, pensionStartAge, pensionMode,
+                totalRealMoney: principal, realFV: assets, bufferReal, bufferMonths,
+                houseMsg: loanMsg, loanLabel: "增貸"
             });
         } catch (e) {
             alert("計算發生錯誤，請檢查輸入數值");
@@ -1237,7 +1172,13 @@
             let monthlyInv = getNum('y-monthly');
             const inflation = getNum('inflation');
 
-            // 取得 1.累積期報酬率
+            // 處理月退休金
+            const monthlyPension = getNum('y-monthly-pension');
+            const pensionStartAge = getNum('y-pension-age');
+            const pensionMode = document.getElementById('y-pension-mode').value;
+            if (monthlyPension < 0) return alert("月退休金金額不可為負數");
+            if (monthlyPension > 0 && pensionStartAge <= 0) return alert("請輸入有效的月退休金開始請領年齡");
+
             const rateAcc = getPortfolioRate('y', 'y-mode-val', 'y-rate-acc', 'y-port');
             if (rateAcc === -1) {
                 alert("累積期：自訂投資組合比例總和不為 100%，請修正後再計算。");
@@ -1273,19 +1214,16 @@
             let chartLabels = [];
             let houseMsg = "";
             let isBankrupt = false;
-            let activeMortgagePayment = 0; // 用來記錄計算出的房貸月付金
+            let activeMortgagePayment = 0;
 
-            // 保守演算法：以「年」為單位進行迴圈
             const totalYearsAcc = ageRetire - ageNow;
 
-            // 初始點
             chartLabels.push(`${ageNow}歲`);
             chartData.push(Math.round(currentMoney));
 
             for (let i = 0; i < totalYearsAcc; i++) {
                 let thisYearAge = ageNow + i;
 
-                // 1. 處理買房 (假設發生在該歲數的年初)
                 if (houseEnabled && thisYearAge === houseAge) {
                     const downPayment = housePrice * (downPct / 100);
                     if (currentMoney < downPayment) {
@@ -1295,7 +1233,7 @@
                     currentMoney -= downPayment;
                     const loanAmount = housePrice - downPayment;
                     const monthlyMortgage = PMT_Loan(mortgageRate, mortgageYears, loanAmount);
-                    activeMortgagePayment = monthlyMortgage; // 記錄下來，供退休期使用
+                    activeMortgagePayment = monthlyMortgage;
 
                     const extraCost = monthlyMortgage - originalRent;
                     monthlyInv -= extraCost;
@@ -1311,19 +1249,15 @@
                     }
                 }
 
-                // 房貸在退休前還清：房貸與房租都不用再付，釋放整筆房貸 (買房時只扣了「房貸 − 房租」，
-                // 故加回整筆房貸後，每月投資 = 原投資 + 省下的房租)
                 if (houseEnabled && activeMortgagePayment > 0 && thisYearAge === houseAge + mortgageYears) {
                     monthlyInv += activeMortgagePayment;
                 }
 
-                // 2. 資產滾動 (保守算法：年初本金滾一年 + 該年總投入不計息)
                 let yearContribution = monthlyInv * 12;
                 if (currentMoney < 0) isBankrupt = true;
                 currentMoney = currentMoney * (1 + rAccDecimal) + yearContribution;
                 if (currentMoney < 0) isBankrupt = true;
 
-                // 記錄年底數據 (即下一年歲數)
                 chartLabels.push(`${thisYearAge + 1}歲`);
                 chartData.push(Math.round(currentMoney));
             }
@@ -1335,11 +1269,8 @@
 
             const pension = getNum('y-pension') * 10000;
             let totalNominal = currentMoney + pension;
-
-            // 折現回今日購買力
             let totalReal = totalNominal / Math.pow(1 + inflation/100, totalYearsAcc);
 
-            // 取得 2.退休後報酬率
             const rateDecNominal = getPortfolioRate('y-dec', 'y-dec-mode-val', 'y-rate-dec', 'y-dec-port');
             if (rateDecNominal === -1) {
                 alert("退休後：自訂投資組合比例總和不為 100%，請修正後再計算。");
@@ -1349,20 +1280,15 @@
             const realRateDec = ((1 + rateDecNominal/100) / (1 + inflation/100) - 1) * 100;
             const yearsDec = ageEnd - ageRetire;
 
-            // 預備金 = 月數 × 傳統平滑法「每月總預算」，而每月預算又取決於扣掉預備金後剩下的本金，故解聯立式：
-            //   B = m × f × (T − B) / 12   (T=退休時總資產今日購買力, f=每 1 元本金的年初提領年金係數)
-            //   → B = T × k / (1 + k)，其中 k = m × f / 12。如此「預備金 ÷ 平滑法月預算」恰好等於輸入月數。
             const bufferMonths = bufferMonthsInput;
             const annuityFactor = PMT_AnnuityDue_Annual(1, realRateDec, yearsDec);
             const kBuf = bufferMonths * annuityFactor / 12;
             const bufferReal = totalReal * kBuf / (1 + kBuf);
             let playMoneyReal = totalReal - bufferReal;
 
-            // 提領期：年初提領
             const baseUnitAnnual = calculateBaseUnit_Annual(playMoneyReal, realRateDec, yearsDec);
             const flatAnnual = PMT_AnnuityDue_Annual(playMoneyReal, realRateDec, yearsDec);
 
-            // 房貸：只在還款期間內逐年扣除，並折現成今日購買力
             let loanEndAge = 0;
             if (houseEnabled && activeMortgagePayment > 0) {
                 loanEndAge = houseAge + mortgageYears;
@@ -1371,9 +1297,11 @@
                     : `<br>房貸將於 ${loanEndAge} 歲 (退休前) 還清，之後不必再付房貸 (也不必付房租)，每月投資金額會增加，退休後不需再扣除。`;
             }
             const deductions = buildLoanDeductions(ageRetire, yearsDec, activeMortgagePayment, loanEndAge, inflation, totalYearsAcc);
+            const pensions = buildPensionIncomes(ageRetire, yearsDec, monthlyPension, pensionStartAge, inflation, totalYearsAcc, pensionMode);
 
             renderResults({
                 mode: "年輕人模式", startAge: ageRetire, years: yearsDec, baseUnitAnnual, flatAnnual, deductions,
+                pensions, monthlyPension, pensionStartAge, pensionMode,
                 totalRealMoney: playMoneyReal, nominalFV: totalNominal, realFV: totalReal,
                 bufferReal, bufferMonths,
                 houseMsg, chartLabels, chartData, loanLabel: "房貸"
@@ -1394,8 +1322,14 @@
         return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('zh-TW');
     }
 
+    function avgOf(arr, indices) {
+        if (!indices || indices.length === 0) return 0;
+        return indices.reduce((s, i) => s + arr[i], 0) / indices.length;
+    }
+
     function renderResults(c) {
         const { mode, startAge, years, baseUnitAnnual, flatAnnual, deductions,
+                pensions = [], monthlyPension = 0, pensionStartAge = 65, pensionMode = 'nominal',
                 totalRealMoney, nominalFV = 0, realFV = 0, bufferReal = 0, bufferMonths = 0, houseMsg = "",
                 chartLabels = [], chartData = [], loanLabel = "房貸" } = c;
 
@@ -1407,20 +1341,27 @@
         let html = '';
         if (mode === "退休模式") {
             html = `<h2 style="margin:0; color:#2c3e50">您的享樂本金 (現值)：${formatMoney(totalRealMoney/10000)} 萬</h2>
-                <div class="hint" style="margin-top:10px;">(這代表：雖然帳面上金額很大，但實際能買到的東西，相當於現在這個金額的價值)</div>`;
+                <div class="hint" style="margin-top:10px;">(這代表：扣除預備金後，實際投入提領滾利的享樂本金現值)</div>`;
+            if (bufferMonths > 0 && bufferReal > 0) {
+                const flatMonthlyGross = flatAnnual / 12;
+                const pctOfAssets = realFV > 0 ? (bufferReal / realFV * 100) : 0;
+                html += `
+                <h3 style="margin:10px 0 0 0; color:#2980b9">🛡️ 保留預備金 (${bufferMonths} 個月生活費)：${formatMoney(bufferReal/10000)} 萬</h3>
+                <div style="font-size:0.85em; color:#7f8c8d; margin-top:4px;">= ${bufferMonths} 個月 × 傳統平滑提領法每月總預算 $${formatMoney(flatMonthlyGross)} (未扣貸款、未含月退)<br>約佔可投資總資產 (${formatMoney(realFV/10000)} 萬) 的 ${pctOfAssets.toFixed(1)}%</div>
+            `;
+            }
         } else {
             html = `
                 <h3 style="margin:5px 0; color:#7f8c8d">${startAge} 歲累積資產：${formatMoney(nominalFV/10000)} 萬</h3>
                 <h2 style="margin:0; color:#27ae60">今日購買力：${formatMoney(realFV/10000)} 萬</h2>
                 <div class="hint" style="margin-top:10px;">(這代表：雖然帳面上金額很大，但實際能買到的東西，相當於現在這個金額的價值)</div>
             `;
-            // 保留預備金 (僅年輕人模式、月數不為 0 時顯示)：以今日購買力表示
             if (bufferMonths > 0 && bufferReal > 0) {
                 const flatMonthlyGross = flatAnnual / 12;
                 const pctOfAssets = realFV > 0 ? (bufferReal / realFV * 100) : 0;
                 html += `
                 <h3 style="margin:10px 0 0 0; color:#2980b9">🛡️ 保留預備金 (${bufferMonths} 個月生活費)：今日購買力 ${formatMoney(bufferReal/10000)} 萬</h3>
-                <div style="font-size:0.85em; color:#7f8c8d; margin-top:4px;">= ${bufferMonths} 個月 × 傳統平滑提領法每月總預算 $${formatMoney(flatMonthlyGross)} (未扣貸款)<br>約佔退休時資產的 ${pctOfAssets.toFixed(1)}%</div>
+                <div style="font-size:0.85em; color:#7f8c8d; margin-top:4px;">= ${bufferMonths} 個月 × 傳統平滑提領法每月總預算 $${formatMoney(flatMonthlyGross)} (未扣貸款、未含月退)<br>約佔退休時資產的 ${pctOfAssets.toFixed(1)}%</div>
             `;
             }
         }
@@ -1435,67 +1376,197 @@
             msgDiv.style.display = 'none';
         }
 
-        // 逐年淨額 (每月、今日購買力)：總預算 − 當年貸款扣除額。不壓成 0，保留負值。
+        // 逐年淨額 (每月、今日購買力)：區分「加入月退前」與「加入月退後」
         const flatMonthly = flatAnnual / 12;
-        const weights = [], netDWZ = [], netFlat = [];
+        const weights = [];
+        const netDWZBefore = [], netFlatBefore = [];
+        const netDWZAfter = [], netFlatAfter = [];
+
         for (let t = 1; t <= years; t++) {
             const w = getWeight(t, years);
             const ded = deductions[t - 1] || 0;
+            const pen = pensions[t - 1] || 0;
             weights.push(w);
-            netDWZ.push(baseUnitAnnual * w / 12 - ded);
-            netFlat.push(flatMonthly - ded);
+            const dwzB = baseUnitAnnual * w / 12 - ded;
+            const flatB = flatMonthly - ded;
+            netDWZBefore.push(dwzB);
+            netFlatBefore.push(flatB);
+            netDWZAfter.push(dwzB + pen);
+            netFlatAfter.push(flatB + pen);
         }
-        const hasDeduction = deductions.some(d => d > 0);
 
-        // Comparison Box (傳統平滑法：顯示退休第一年的淨額)
+        const hasDeduction = deductions.some(d => d > 0);
+        const hasPensionInput = monthlyPension > 0;
+        const pensionActiveIdx = [];
+        pensions.forEach((p, i) => { if (p > 0) pensionActiveIdx.push(i); });
+        const hasActivePension = pensionActiveIdx.length > 0;
+
+        // Pension Banner
+        const penMsgDiv = document.getElementById('pension-impact-msg');
+        if (hasPensionInput) {
+            const modeLabel = pensionMode === 'real'
+                ? '隨通膨調整（維持今日購買力）'
+                : '名目固定金額（已依通膨逐年折算為今日購買力）';
+            if (hasActivePension) {
+                const firstIdx = pensionActiveIdx[0];
+                const firstAge = startAge + firstIdx;
+                const firstPenReal = pensions[firstIdx];
+                const avgPenActive = avgOf(pensions, pensionActiveIdx);
+                const gapText = firstAge > startAge
+                    ? `<br>📍 <strong>${startAge}–${firstAge - 1} 歲</strong>（領月退前）僅靠資產提領；<strong>${firstAge} 歲起</strong>（加入月退後）每月實質被動收入同步提升。`
+                    : `<br>📍 自 <strong>${firstAge} 歲</strong>起即全程享有月退休金挹注。`;
+                penMsgDiv.innerHTML = `
+                    <strong>🏛️ 已計入月退休金：</strong>每月 <strong>$${formatMoney(monthlyPension)}</strong>（${modeLabel}）。<br>
+                    請領首年（${firstAge} 歲）實質月退約 <strong>$${formatMoney(firstPenReal)}/月</strong>，請領期間平均約 <strong>$${formatMoney(avgPenActive)}/月</strong>（皆為今日購買力）。${gapText}
+                `;
+            } else {
+                penMsgDiv.innerHTML = `
+                    <strong>🏛️ 月退休金提醒：</strong>您設定的月退開始請領年齡為 <strong>${pensionStartAge} 歲</strong>，已大於或等於登出年齡（${startAge + years} 歲），因此在本次試算區間內尚未請領。
+                `;
+            }
+            penMsgDiv.style.display = 'block';
+        } else {
+            penMsgDiv.style.display = 'none';
+        }
+
+        // Comparison Box (傳統平滑法)
         const compBox = document.getElementById('comparison-block');
         compBox.style.display = 'flex';
         const flatEl = document.getElementById('flat-val');
-        flatEl.innerText = fmtSigned(netFlat[0]);
-        flatEl.style.color = netFlat[0] < 0 ? '#c0392b' : '';
-        const flatNote = hasDeduction
-            ? `<div style='font-size:0.8em; color:#c0392b; margin-top:2px;'>(第一年，已扣${loanLabel}；還清後為 $${formatMoney(flatMonthly)})</div>`
-            : "";
-        document.getElementById('comp-note-text').innerHTML = `每月可花 (實質購買力)${flatNote}`;
+        const flatSubNote = document.getElementById('flat-sub-note');
 
-        document.getElementById('dwz-section-title').style.display = 'flex';
+        if (hasActivePension) {
+            const firstPenIdx = pensionActiveIdx[0];
+            const firstPenAge = startAge + firstPenIdx;
+            const flatAfterFirst = netFlatAfter[firstPenIdx];
+            flatEl.innerHTML = `<span style="font-size:0.72em; color:#7f8c8d; font-weight:600;">前 ${fmtSigned(netFlatBefore[0])}</span> → <span style="color:${flatAfterFirst < 0 ? '#c0392b' : '#16a085'};">${fmtSigned(flatAfterFirst)}</span>`;
+            flatEl.style.color = '';
+            const dedNote = hasDeduction ? `（已扣${loanLabel}）` : '';
+            document.getElementById('comp-note-text').innerHTML = `加入月退前 (第一年) → 加入月退後 (${firstPenAge}歲起首領年)${dedNote}`;
+            flatSubNote.innerText = `每月可花 (實質購買力，詳細請見下方對照表)`;
+        } else {
+            flatEl.innerText = fmtSigned(netFlatBefore[0]);
+            flatEl.style.color = netFlatBefore[0] < 0 ? '#c0392b' : '';
+            const flatNote = hasDeduction
+                ? `<div style='font-size:0.8em; color:#c0392b; margin-top:2px;'>(第一年，已扣${loanLabel}；還清後為 $${formatMoney(flatMonthly)})</div>`
+                : "";
+            document.getElementById('comp-note-text').innerHTML = `每月可花 (實質購買力)${flatNote}`;
+            flatSubNote.innerText = `每月可花 (實質購買力)`;
+        }
 
-        // Phase Cards (每階段顯示該階段「平均」月可花淨額)
+        // Phase definitions
         const phaseDefs = [
             { w: 3, cls: 'p-gold',   icon: '🚀', name: '黃金期' },
             { w: 2, cls: 'p-silver', icon: '🚢', name: '白銀期' },
             { w: 1, cls: 'p-bronze', icon: '🏡', name: '慢活期' }
         ];
+
+        // 月退前／後被動收入對照表
+        const penCompareBlock = document.getElementById('pension-compare-block');
+        if (hasActivePension) {
+            const allIdx = weights.map((_, i) => i);
+            const firstPenAge = startAge + pensionActiveIdx[0];
+            const endAge = startAge + years;
+
+            const flatBeforeAll = avgOf(netFlatBefore, allIdx);
+            const flatAfterAll = avgOf(netFlatAfter, allIdx);
+            const penAll = avgOf(pensions, allIdx);
+
+            let rowsHtml = `
+                <tr>
+                    <td><strong>傳統平滑提領（全期 ${startAge}–${endAge} 歲平均）</strong></td>
+                    <td>${fmtSigned(flatBeforeAll)}</td>
+                    <td class="${Math.round(flatAfterAll) < 0 ? 'val-neg' : 'val-after'}">${fmtSigned(flatAfterAll)}</td>
+                    <td class="val-diff">+${fmtSigned(penAll)}</td>
+                </tr>
+            `;
+
+            if (firstPenAge > startAge) {
+                const flatBeforeAct = avgOf(netFlatBefore, pensionActiveIdx);
+                const flatAfterAct = avgOf(netFlatAfter, pensionActiveIdx);
+                const penAct = avgOf(pensions, pensionActiveIdx);
+                rowsHtml += `
+                    <tr>
+                        <td><strong>傳統平滑提領（${firstPenAge}–${endAge} 歲領月退期間）</strong></td>
+                        <td>${fmtSigned(flatBeforeAct)}</td>
+                        <td class="${Math.round(flatAfterAct) < 0 ? 'val-neg' : 'val-after'}">${fmtSigned(flatAfterAct)}</td>
+                        <td class="val-diff">+${fmtSigned(penAct)}</td>
+                    </tr>
+                `;
+            }
+
+            phaseDefs.forEach(p => {
+                const idx = [];
+                weights.forEach((w, i) => { if (w === p.w) idx.push(i); });
+                if (idx.length === 0) return;
+                const a0 = startAge + idx[0];
+                const a1 = startAge + idx[idx.length - 1] + 1;
+                const bAvg = avgOf(netDWZBefore, idx);
+                const aAvg = avgOf(netDWZAfter, idx);
+                const pAvg = avgOf(pensions, idx);
+                rowsHtml += `
+                    <tr>
+                        <td>${p.icon} DWZ ${p.name}（${a0}–${a1} 歲平均）</td>
+                        <td>${fmtSigned(bAvg)}</td>
+                        <td class="${Math.round(aAvg) < 0 ? 'val-neg' : 'val-after'}">${fmtSigned(aAvg)}</td>
+                        <td class="val-diff">${pAvg > 0 ? '+' + fmtSigned(pAvg) : '$0 (未起領)'}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('pension-compare-subtitle').innerText =
+                hasDeduction ? `皆已扣除${loanLabel}，單位：元/月` : `單位：元/月`;
+            document.getElementById('pension-compare-tbody').innerHTML = rowsHtml;
+            penCompareBlock.style.display = 'block';
+        } else {
+            penCompareBlock.style.display = 'none';
+        }
+
+        document.getElementById('dwz-section-title').style.display = 'flex';
+
+        // Phase Cards
         let cardsHtml = '';
         phaseDefs.forEach(p => {
             const idx = [];
             weights.forEach((w, i) => { if (w === p.w) idx.push(i); });
             if (idx.length === 0) return;
-            const avg = idx.reduce((s, i) => s + netDWZ[i], 0) / idx.length;
+            const avgBefore = avgOf(netDWZBefore, idx);
+            const avgAfter = avgOf(netDWZAfter, idx);
+            const avgPen = avgOf(pensions, idx);
             const phaseHasDed = idx.some(i => deductions[i] > 0);
             const a0 = startAge + idx[0];
             const a1 = startAge + idx[idx.length - 1] + 1;
-            const negCls = Math.round(avg) < 0 ? ' neg' : '';
-            const note = phaseHasDed
+            const mainVal = hasActivePension ? avgAfter : avgBefore;
+            const negCls = Math.round(mainVal) < 0 ? ' neg' : '';
+            const dedNote = phaseHasDed
                 ? `<br><span style="font-size:0.9em;">(平均，已逐年扣除${loanLabel})</span>` : '';
+
+            const compareSubHtml = hasActivePension
+                ? `<div class="p-sub-compare">
+                        <div>加入月退前：<strong>${fmtSigned(avgBefore)}</strong></div>
+                        <div>月退平均挹注：<strong>${avgPen > 0 ? '+' + fmtSigned(avgPen) : '$0 (尚未起領)'}</strong></div>
+                   </div>`
+                : '';
+
             cardsHtml += `
             <div class="phase-card ${p.cls}">
                 <div class="p-title">${p.icon} ${p.name} (${a0} - ${a1}歲)</div>
-                <div class="p-amt${negCls}">${fmtSigned(avg)}</div>
-                <div class="p-desc">每月可花${note}</div>
+                <div class="p-amt${negCls}">${fmtSigned(mainVal)}</div>
+                <div class="p-desc">${hasActivePension ? '加入月退後・每月可花' : '每月可花'}${dedNote}</div>
+                ${compareSubHtml}
             </div>`;
         });
         document.getElementById('phase-container').innerHTML = cardsHtml;
 
-        // 赤字警告
+        // 赤字警告（以加入月退後實際淨現金流判斷）
         const warnDiv = document.getElementById('deficit-warning');
         const defIdx = [];
-        netDWZ.forEach((v, i) => { if (Math.round(v) < 0) defIdx.push(i); });
-        const flatDefCount = netFlat.filter(v => Math.round(v) < 0).length;
+        netDWZAfter.forEach((v, i) => { if (Math.round(v) < 0) defIdx.push(i); });
+        const flatDefCount = netFlatAfter.filter(v => Math.round(v) < 0).length;
         if (defIdx.length > 0 || flatDefCount > 0) {
             let parts = [];
             if (defIdx.length > 0) {
-                const worst = Math.min(...netDWZ);
+                const worst = Math.min(...netDWZAfter);
                 const ageFrom = startAge + defIdx[0];
                 const ageTo = startAge + defIdx[defIdx.length - 1];
                 parts.push(`Die With Zero 建議提領法在 ${ageFrom}–${ageTo} 歲間有 <strong>${defIdx.length} 年入不敷出</strong>，最大缺口約每月 $${formatMoney(-worst)}。`);
@@ -1503,7 +1574,7 @@
             if (flatDefCount > 0) {
                 parts.push(`傳統平滑提領法也有 <strong>${flatDefCount} 年</strong>入不敷出。`);
             }
-            warnDiv.innerHTML = `⚠️ <strong>預算警告：</strong>扣除${loanLabel}後，${parts.join('')}<br>`
+            warnDiv.innerHTML = `⚠️ <strong>預算警告：</strong>扣除${loanLabel}${hasActivePension ? '（並計入月退）' : ''}後，${parts.join('')}<br>`
                 + `這代表資產不足以同時支付${loanLabel}與生活費。可考慮：降低${loanLabel}金額、延後退休、提高每月投入，或調整報酬與提領設定。`;
             warnDiv.style.display = 'block';
         } else {
@@ -1512,7 +1583,7 @@
 
         // Charts
         const accContainer = document.getElementById('acc-chart-container');
-        drawDecChart(startAge, weights, netDWZ, netFlat);
+        drawDecChart(startAge, weights, netDWZBefore, netFlatBefore, pensions, netDWZAfter, netFlatAfter, hasActivePension);
 
         if (mode === "年輕人模式" && chartData.length > 0) {
             accContainer.style.display = 'block';
@@ -1549,53 +1620,97 @@
         });
     }
 
-    // 與計算共用 getWeight 產生的 weights，邊界不會再不一致；負值以紅色柱呈現。
-    function drawDecChart(startAge, weights, netDWZ, netFlat) {
+    function drawDecChart(startAge, weights, netDWZBefore, netFlatBefore, pensions, netDWZAfter, netFlatAfter, hasActivePension) {
         const ctx = document.getElementById('chartDec').getContext('2d');
         if (chartInstanceDec) chartInstanceDec.destroy();
 
-        const palette = { 3: 'rgba(241, 196, 15, 0.7)', 2: 'rgba(189, 195, 199, 0.7)', 1: 'rgba(144, 224, 239, 0.7)' };
+        const palette = { 3: 'rgba(241, 196, 15, 0.75)', 2: 'rgba(189, 195, 199, 0.78)', 1: 'rgba(144, 224, 239, 0.78)' };
         const labels = weights.map((_, i) => `${startAge + i}歲`);
-        const colors = netDWZ.map((v, i) => v < 0 ? 'rgba(192, 57, 43, 0.75)' : palette[weights[i]]);
+        const colors = netDWZBefore.map((v, i) => v < 0 ? 'rgba(192, 57, 43, 0.75)' : palette[weights[i]]);
+
+        const datasets = [
+            {
+                type: 'line',
+                label: hasActivePension ? '傳統平滑 (加入月退前)' : '傳統平滑提領 (固定)',
+                data: netFlatBefore,
+                borderColor: '#95a5a6',
+                borderWidth: 2,
+                borderDash: [5, 5],
+                pointRadius: 0,
+                fill: false,
+                order: 1
+            }
+        ];
+
+        if (hasActivePension) {
+            datasets.push({
+                type: 'line',
+                label: '傳統平滑 (加入月退後)',
+                data: netFlatAfter,
+                borderColor: '#16a085',
+                borderWidth: 2.5,
+                pointRadius: 0,
+                fill: false,
+                order: 0
+            });
+        }
+
+        datasets.push({
+            type: 'bar',
+            label: hasActivePension ? 'DWZ 加入月退前 (純資產提領)' : 'Die With Zero 建議 (階梯)',
+            data: netDWZBefore,
+            backgroundColor: colors,
+            borderWidth: 0,
+            borderRadius: hasActivePension ? 0 : 4,
+            stack: 'dwz',
+            order: 2
+        });
+
+        if (hasActivePension) {
+            datasets.push({
+                type: 'bar',
+                label: '月退休金 (今日購買力)',
+                data: pensions,
+                backgroundColor: 'rgba(22, 160, 133, 0.72)',
+                borderWidth: 0,
+                borderRadius: 4,
+                stack: 'dwz',
+                order: 2
+            });
+        }
 
         chartInstanceDec = new Chart(ctx, {
-            data: {
-                labels: labels,
-                datasets: [
-                    {
-                        type: 'line',
-                        label: '傳統平滑提領 (固定)',
-                        data: netFlat,
-                        borderColor: '#95a5a6',
-                        borderWidth: 2,
-                        borderDash: [5, 5],
-                        pointRadius: 0,
-                        fill: false,
-                        order: 0
-                    },
-                    {
-                        type: 'bar',
-                        label: 'Die With Zero 建議 (階梯)',
-                        data: netDWZ,
-                        backgroundColor: colors,
-                        borderWidth: 0,
-                        borderRadius: 4,
-                        order: 1
-                    }
-                ]
-            },
+            data: { labels, datasets },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => `${ctx.dataset.label}: ${fmtSigned(ctx.parsed.y)}`,
+                            footer: (items) => {
+                                if (!hasActivePension || !items.length) return '';
+                                const idx = items[0].dataIndex;
+                                return `DWZ 加入月退後總計: ${fmtSigned(netDWZAfter[idx])}`;
+                            }
+                        }
+                    }
+                },
                 scales: {
-                    y: { beginAtZero: true, title: { display: true, text: '月預算 (實質購買力，已扣貸款)' } }
+                    x: { stacked: hasActivePension },
+                    y: {
+                        stacked: hasActivePension,
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: hasActivePension ? '月被動收入 (實質購買力，已扣貸款)' : '月預算 (實質購買力，已扣貸款)'
+                        }
+                    }
                 }
             }
         });
     }
-    </script>
-
-
-
+</script>
 
 </body></html>
